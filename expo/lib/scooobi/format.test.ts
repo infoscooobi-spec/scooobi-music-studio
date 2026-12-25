@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test";
 
-import { shareLink, shareLyricLines, lyricIndexAt, canWatchVideos, formatPrice, isPremium, sleepDue, formatTime, isOldEnough, parseBirthDate, pickNext, recommend, songIdOf, trackIdOf } from "./format";
+import { mergeCredits, sleepLabel, upcoming, shareLink, shareLyricLines, lyricIndexAt, canWatchVideos, formatPrice, isPremium, sleepDue, formatTime, isOldEnough, parseBirthDate, pickNext, recommend, songIdOf, trackIdOf } from "./format";
 
 test("time reads as minutes and padded seconds", () => {
   expect(formatTime(134)).toBe("2:14");
@@ -119,4 +119,33 @@ test("a lyrics card shows four lines from the one being sung", () => {
   expect(shareLyricLines(lines, 5).map((l) => l.t)).toEqual([4, 6, 8, 10]);
   expect(shareLyricLines(lines, 99).map((l) => l.t)).toEqual([4, 6, 8, 10]);
   expect(shareLyricLines([{ t: null }, { t: null }], 30).length).toBe(2);
+});
+
+test("credits list each person once with all their roles, the main artist first", () => {
+  expect(mergeCredits("Zaga Magic", [{ name: "Kato", role: "Producer" }, { name: "kato", role: "Writer" }, { name: "Zaga Magic", role: "Writer" }])).toEqual([
+    { name: "Zaga Magic", roles: ["Main artist", "Writer"] },
+    { name: "Kato", roles: ["Producer", "Writer"] },
+  ]);
+  expect(mergeCredits("Zaga Magic", [])).toEqual([{ name: "Zaga Magic", roles: ["Main artist"] }]);
+});
+
+test("the sleep timer shows the minutes left, or that it waits for the end of the song", () => {
+  expect(sleepLabel({ sleepAt: null, sleepAfterTrack: false }, 0)).toBe(null);
+  expect(sleepLabel({ sleepAt: null, sleepAfterTrack: true }, 0)).toBe("End of song");
+  expect(sleepLabel({ sleepAt: 15 * 60000, sleepAfterTrack: false }, 0)).toBe("15 min left");
+  expect(sleepLabel({ sleepAt: 15 * 60000, sleepAfterTrack: false }, 60001)).toBe("14 min left");
+  expect(sleepLabel({ sleepAt: 20000, sleepAfterTrack: false }, 0)).toBe("1 min left");
+});
+
+test("the queue plays before the rest of the list, and a queued song is not listed twice", () => {
+  const base = { current: "b", queue: ["x", "d"], sequence: ["a", "b", "c", "d"], sequenceIndex: 1 };
+  expect(upcoming({ ...base, shuffle: false })).toEqual({ queued: ["x", "d"], rest: ["c"] });
+  expect(upcoming({ ...base, shuffle: true })).toEqual({ queued: ["x", "d"], rest: ["a", "c"] });
+  expect(upcoming({ ...base, sequence: [], sequenceIndex: -1, shuffle: false })).toEqual({ queued: ["x", "d"], rest: [] });
+});
+
+test("after a queued song the list carries on from where it was", () => {
+  const first = pickNext({ current: "b", queue: ["x"], sequence: ["a", "b", "c"], sequenceIndex: 1, pool: [], shuffle: false });
+  expect(first).toEqual({ id: "x", queue: [], sequenceIndex: 1 });
+  expect(pickNext({ current: "x", queue: [], sequence: ["a", "b", "c"], sequenceIndex: first.sequenceIndex, pool: [], shuffle: false }).id).toBe("c");
 });

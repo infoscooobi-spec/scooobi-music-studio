@@ -43,6 +43,8 @@ type PlayerState = {
   addToQueue: (id: string) => void;
   playNext: (id: string) => void;
   removeFromQueue: (index: number) => void;
+  /** Plays a queued song now; the queued songs before it are skipped. */
+  playFromQueue: (index: number) => void;
   set: (patch: Partial<PlayerState>) => void;
 };
 
@@ -87,6 +89,8 @@ export const usePlayer = create<PlayerState>()(
         const keepList = result.sequenceIndex >= 0 || s.sequence.includes(result.id);
         get().play(result.id, keepList ? s.sequence : undefined);
         if (!keepList) set({ sequence: [], sequenceIndex: -1 });
+        // A queued song from outside the list keeps the list's place, so the list carries on after it.
+        else if (!s.sequence.includes(result.id)) set({ sequenceIndex: result.sequenceIndex });
       },
       previous: () => {
         const s = get();
@@ -107,6 +111,10 @@ export const usePlayer = create<PlayerState>()(
       addToQueue: (id) => set((s) => ({ queue: s.queue.includes(id) ? s.queue : [...s.queue, id] })),
       playNext: (id) => set((s) => ({ queue: [id, ...s.queue.filter((x) => x !== id)] })),
       removeFromQueue: (index) => set((s) => ({ queue: s.queue.filter((_, i) => i !== index) })),
+      playFromQueue: (index) => {
+        set((s) => ({ queue: s.queue.slice(index) }));
+        get().next();
+      },
       set: (patch) => set(patch),
     }),
     {

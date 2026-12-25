@@ -22,6 +22,7 @@ import { navigationThemes, useAppColorScheme } from "../lib/theme";
 import { ToastHost } from "../components/ui/Toast";
 import { MiniPlayer } from "../components/scooobi/MiniPlayer";
 import { ShareSheet } from "../components/scooobi/ShareSheet";
+import { SleepSheet } from "../components/scooobi/SleepSheet";
 import { TrackMenu } from "../components/scooobi/TrackMenu";
 import { AudioEngine } from "../lib/scooobi/audio-engine";
 import { useCatalog } from "../lib/scooobi/catalog";
@@ -110,12 +111,14 @@ export default function RootLayout() {
                   >
                     <Stack.Screen name="player" options={{ presentation: "fullScreenModal", animation: "slide_from_bottom" }} />
                     <Stack.Screen name="lyrics" options={{ presentation: "fullScreenModal", animation: "slide_from_bottom" }} />
+                    <Stack.Screen name="queue" options={{ presentation: "fullScreenModal", animation: "slide_from_bottom" }} />
                     <Stack.Screen name="login" options={{ presentation: "modal" }} />
                     <Stack.Screen name="signup" options={{ presentation: "modal" }} />
                   </Stack>
                   <MiniPlayer />
                   <TrackMenu />
                   <ShareSheet />
+                  <SleepSheet />
                 </ExpandHost>
                 <ToastHost />
               </ThemeProvider>

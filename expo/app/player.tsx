@@ -1,23 +1,23 @@
 import { LinearGradient } from "expo-linear-gradient";
 import { router } from "expo-router";
-import { FlatList, Pressable, View, useWindowDimensions } from "react-native";
+import { Pressable, ScrollView, View, useWindowDimensions } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { Cover } from "@/components/scooobi/Cover";
 import { Icon } from "@/components/scooobi/Icon";
+import { ArtistCard, CreditsCard, VideoPreviewCard } from "@/components/scooobi/PlayerSections";
 import { SeekBar } from "@/components/scooobi/SeekBar";
 import { T } from "@/components/scooobi/T";
-import { TrackRow } from "@/components/scooobi/TrackRow";
 import { useToast } from "@/components/ui/Toast";
 import { impact, tick } from "@/lib/haptics";
 import { readable } from "@/lib/layout";
 import { audioAvailable } from "@/lib/scooobi/audio-engine";
-import { findTrack, useCatalog, type Track } from "@/lib/scooobi/catalog";
-import { lyricIndexAt } from "@/lib/scooobi/format";
+import { findTrack, useCatalog } from "@/lib/scooobi/catalog";
+import { lyricIndexAt, sleepLabel } from "@/lib/scooobi/format";
 import { upNext, usePlayer } from "@/lib/scooobi/player";
 import { useThemeColors } from "@/lib/theme";
 
-/** Now playing: the artwork at full width, the timeline, the transport, then lyrics and what plays next. */
+/** Now playing: the artwork, the timeline and the transport, then lyrics, the video, the artist, the credits and what plays next. */
 export default function PlayerScreen() {
   const c = useThemeColors();
   const insets = useSafeAreaInsets();
@@ -26,7 +26,10 @@ export default function PlayerScreen() {
   const player = usePlayer();
   const catalog = useCatalog();
   const track = findTrack(catalog, player.current);
-  const next = upNext(player).flatMap((id): Track[] => { const found = findTrack(catalog, id); return found ? [found] : []; });
+  const following = findTrack(catalog, upNext(player)[0]);
+  const artist = track?.artistId ? catalog.artists.find((a) => a.id === track.artistId) : undefined;
+  const video = track?.songId ? catalog.videos.find((v) => v.id === track.songId) : undefined;
+  const timer = sleepLabel(player);
   const liked = track ? player.liked.includes(track.id) : false;
   const art = Math.min(width - 48, 420, height * 0.42);
   const timed = track?.lyrics.some((line) => line.t != null) ?? false;
@@ -50,12 +53,7 @@ export default function PlayerScreen() {
   return (
     <View className="flex-1 bg-background">
       <LinearGradient colors={[track.color, c.background]} locations={[0, 0.7]} style={{ position: "absolute", left: 0, right: 0, top: 0, height: height * 0.9 }} />
-      <FlatList
-        data={next}
-        keyExtractor={(item, index) => `${item.id}-${index}`}
-        showsVerticalScrollIndicator={false}
-        contentContainerStyle={{ ...readable, paddingTop: insets.top, paddingBottom: insets.bottom + 24 }}
-        ListHeaderComponent={
+      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ ...readable, paddingTop: insets.top, paddingBottom: insets.bottom + 24 }}>
           <View>
             <View className="min-h-[48px] flex-row items-center px-stack">
               <Pressable onPress={() => router.back()} accessibilityRole="button" accessibilityLabel="Close player" className="min-h-[48px] min-w-[48px] items-center justify-center active:opacity-60">
@@ -126,6 +124,24 @@ export default function PlayerScreen() {
                   <Icon name="repeat" size={24} color={player.repeat ? c.primary : c.foreground} />
                 </Pressable>
               </View>
+              <View className="flex-row items-center pt-stack">
+                <Pressable
+                  onPress={() => player.set({ sleepOpen: true })}
+                  accessibilityRole="button"
+                  accessibilityLabel={timer ? `Sleep timer, ${timer}` : "Sleep timer"}
+                  className="min-h-[48px] min-w-[48px] flex-row items-center gap-stack active:opacity-60"
+                >
+                  <Icon name="moon.zzz" size={22} color={timer ? c.primary : c.foreground} />
+                  {timer ? <T weight="bold" className="text-[13px] text-primary" style={{ fontVariant: ["tabular-nums"] }}>{timer}</T> : undefined}
+                </Pressable>
+                <View className="flex-1" />
+                <Pressable onPress={() => player.set({ shareTrack: track.id, shareMode: "song" })} accessibilityRole="button" accessibilityLabel="Share" className="min-h-[48px] min-w-[48px] items-center justify-center active:opacity-60">
+                  <Icon name="square.and.arrow.up" size={22} />
+                </Pressable>
+                <Pressable onPress={() => router.push("/queue")} accessibilityRole="button" accessibilityLabel="Queue" className="min-h-[48px] min-w-[48px] items-end justify-center active:opacity-60">
+                  <Icon name="list.bullet.indent" size={24} />
+                </Pressable>
+              </View>
               {!audioAvailable ? (
                 <T className="pt-item text-center text-[13px] text-muted-foreground">Sound needs the latest version of the app. Update Scooobi to listen.</T>
               ) : !track.src ? (
@@ -164,11 +180,22 @@ export default function PlayerScreen() {
                 <T className="pt-stack text-foreground/75">Lyrics aren’t available for this release yet.</T>
               </View>
             )}
-            {next.length ? <T weight="bold" className="px-inset pb-stack pt-group text-[17px]">Next up</T> : undefined}
+            {video ? <VideoPreviewCard item={video} /> : undefined}
+            {artist ? <ArtistCard artist={artist} /> : undefined}
+            {track.songId ? <CreditsCard track={track} /> : undefined}
+            {following ? (
+              <Pressable onPress={() => router.push("/queue")} accessibilityRole="button" accessibilityLabel={`Next up: ${following.title} by ${following.artist}. Open queue`} className="mx-inset mt-group min-h-[72px] flex-row items-center gap-item rounded-card bg-card px-inset py-item active:opacity-80">
+                <Cover src={following.cover} color={following.color} size={48} radius={4} />
+                <View className="flex-1">
+                  <T weight="bold" className="text-[11px] uppercase tracking-[1.5px] text-muted-foreground">Next up</T>
+                  <T weight="medium" numberOfLines={1} className="text-[16px]">{following.title}</T>
+                  <T numberOfLines={1} className="text-[13px] text-muted-foreground">{following.artist}</T>
+                </View>
+                <Icon name="chevron.right" size={20} color={c.mutedForeground} />
+              </Pressable>
+            ) : undefined}
           </View>
-        }
-        renderItem={({ item }) => <TrackRow track={item} onPress={() => player.play(item.id, player.sequence.includes(item.id) ? player.sequence : undefined)} />}
-      />
+      </ScrollView>
     </View>
   );
 }

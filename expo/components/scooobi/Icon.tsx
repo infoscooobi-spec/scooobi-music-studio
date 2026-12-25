@@ -17,6 +17,7 @@ const extra: Partial<Record<string, AndroidSymbol>> = {
   film: "movie",
   "antenna.radiowaves.left.and.right": "podcasts",
   circle: "radio_button_unchecked",
+  "list.bullet.indent": "queue_music",
 };
 
 export function Icon({ name, size = 24, color }: { name: SFSymbol; size?: number; color?: ColorValue }) {

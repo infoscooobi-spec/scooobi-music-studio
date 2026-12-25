@@ -155,3 +155,36 @@ export function shareLyricLines<L extends { t: number | null }>(lines: L[], posi
   const start = Math.max(0, Math.min(lyricIndexAt(lines, position), lines.length - count));
   return lines.slice(start, start + count);
 }
+
+/** A song's credits by person: each name once with all their roles, the main artist first even when the credits leave them out. */
+export function mergeCredits(artist: string, credits: { name: string; role: string }[]): { name: string; roles: string[] }[] {
+  const people = new Map<string, { name: string; roles: string[] }>();
+  const add = (name: string, role: string) => {
+    const clean = name.trim();
+    if (!clean) return;
+    const key = clean.toLowerCase();
+    const person = people.get(key) ?? { name: clean, roles: [] };
+    const label = role.trim();
+    if (label && !person.roles.some((r) => r.toLowerCase() === label.toLowerCase())) person.roles.push(label);
+    people.set(key, person);
+  };
+  add(artist, "Main artist");
+  credits.forEach((credit) => add(credit.name, credit.role));
+  return [...people.values()];
+}
+
+/** What the sleep timer shows while it is set: "End of song", or the minutes left rounded up. Null when it is off. */
+export function sleepLabel(timer: { sleepAt: number | null; sleepAfterTrack: boolean }, now = Date.now()): string | null {
+  if (timer.sleepAfterTrack) return "End of song";
+  if (timer.sleepAt == null) return null;
+  return `${Math.max(1, Math.ceil((timer.sleepAt - now) / 60000))} min left`;
+}
+
+/**
+ * What is lined up after the current song: the listener's own queue first, then the rest of the list being played.
+ * With shuffle on the rest has no order, so it is every other song of that list.
+ */
+export function upcoming(s: { current: string; queue: string[]; sequence: string[]; sequenceIndex: number; shuffle: boolean }): { queued: string[]; rest: string[] } {
+  const list = s.shuffle ? s.sequence.filter((id) => id !== s.current) : s.sequenceIndex < 0 ? [] : s.sequence.slice(s.sequenceIndex + 1);
+  return { queued: s.queue, rest: list.filter((id) => !s.queue.includes(id)) };
+}
