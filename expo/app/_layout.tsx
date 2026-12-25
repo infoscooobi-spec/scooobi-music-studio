@@ -21,6 +21,7 @@ import { ReduceMotionSync, useEntranceReady } from "../lib/motion";
 import { navigationThemes, useAppColorScheme } from "../lib/theme";
 import { ToastHost } from "../components/ui/Toast";
 import { MiniPlayer } from "../components/scooobi/MiniPlayer";
+import { ShareSheet } from "../components/scooobi/ShareSheet";
 import { TrackMenu } from "../components/scooobi/TrackMenu";
 import { AudioEngine } from "../lib/scooobi/audio-engine";
 import { useCatalog } from "../lib/scooobi/catalog";
@@ -114,6 +115,7 @@ export default function RootLayout() {
                   </Stack>
                   <MiniPlayer />
                   <TrackMenu />
+                  <ShareSheet />
                 </ExpandHost>
                 <ToastHost />
               </ThemeProvider>

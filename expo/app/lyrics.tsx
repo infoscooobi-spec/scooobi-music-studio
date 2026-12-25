@@ -115,7 +115,8 @@ export default function LyricsScreen() {
 
       <View className="px-margin pt-stack" style={{ ...readable, paddingBottom: insets.bottom + 12 }}>
         <SeekBar position={position} duration={duration || track.duration} onSeek={(seconds) => { touchedAt.current = 0; usePlayer.getState().seek(seconds); }} />
-        <View className="items-center pt-stack">
+        <View className="flex-row items-center justify-between pt-stack">
+          <View className="min-w-[48px]" />
           <Pressable
             onPress={() => { impact(); usePlayer.getState().toggle(); }}
             accessibilityRole="button"
@@ -123,6 +124,14 @@ export default function LyricsScreen() {
             className="h-[64px] w-[64px] items-center justify-center rounded-full bg-foreground active:opacity-80"
           >
             <Icon name={playing ? "pause.fill" : "play.fill"} size={32} color={c.background} />
+          </Pressable>
+          <Pressable
+            onPress={() => usePlayer.getState().set({ shareTrack: track.id, shareMode: lines.length ? "lyrics" : "song" })}
+            accessibilityRole="button"
+            accessibilityLabel="Share"
+            className="min-h-[48px] min-w-[48px] items-center justify-center active:opacity-60"
+          >
+            <Icon name="square.and.arrow.up" size={24} />
           </Pressable>
         </View>
       </View>

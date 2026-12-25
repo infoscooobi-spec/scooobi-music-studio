@@ -25,6 +25,8 @@ type PlayerState = {
   menuTrack: string | null;
   /** The song whose share sheet is open, and the song being added to a playlist. */
   shareTrack: string | null;
+  /** Which card the share sheet opens on. */
+  shareMode: "song" | "lyrics";
   addTrack: string | null;
   sleepOpen: boolean;
   /** When the sleep timer stops the music (ms), or after the song that is playing. */
@@ -54,7 +56,7 @@ export const usePlayer = create<PlayerState>()(
   persist(
     (set, get) => ({
       current: "", playing: false, queue: [], sequence: [], sequenceIndex: -1, shuffle: false, repeat: false,
-      liked: [], recent: [], position: 0, duration: 0, seekRequest: null, menuTrack: null, shareTrack: null, addTrack: null, sleepOpen: false, sleepAt: null, sleepAfterTrack: false,
+      liked: [], recent: [], position: 0, duration: 0, seekRequest: null, menuTrack: null, shareTrack: null, shareMode: "song", addTrack: null, sleepOpen: false, sleepAt: null, sleepAfterTrack: false,
       play: (id, list) => {
         const track = trackById(id);
         if (!track) return;

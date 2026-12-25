@@ -8,7 +8,7 @@ Open tasks from the owner's request of 24 Dec (work one at a time):
 - [ ] Premium button in the top bar (white logo icon, hidden for premium accounts) and Premium page
 - [ ] Player: credits, about-the-artist card, video preview, professional video/audio switch, queue with sleep timer
 - [x] Full lyrics page (share button on it comes with the share sheet)
-- [ ] Share sheet with song card, lyrics card and colour choices
+- [x] Share sheet with song card, lyrics card and colour choices
 - [ ] Video player
 - [ ] Profile: more actions, several accounts with switching, Creator Studio opens the website
 - [ ] Library: more controls like the website

@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test";
 
-import { lyricIndexAt, canWatchVideos, formatPrice, isPremium, sleepDue, formatTime, isOldEnough, parseBirthDate, pickNext, recommend, songIdOf, trackIdOf } from "./format";
+import { shareLink, shareLyricLines, lyricIndexAt, canWatchVideos, formatPrice, isPremium, sleepDue, formatTime, isOldEnough, parseBirthDate, pickNext, recommend, songIdOf, trackIdOf } from "./format";
 
 test("time reads as minutes and padded seconds", () => {
   expect(formatTime(134)).toBe("2:14");
@@ -103,4 +103,20 @@ test("no lyric line is marked before the first one starts or when none is timed"
   expect(lyricIndexAt([{ t: 5 }, { t: 9 }], 2)).toBe(-1);
   expect(lyricIndexAt([{ t: null }, { t: null }], 40)).toBe(-1);
   expect(lyricIndexAt([], 40)).toBe(-1);
+});
+
+test("a shared song links to its album, an episode to its show, a single to its artist", () => {
+  const site = "https://www.scooobi.com";
+  expect(shareLink(site, { albumId: "abc", artistId: "b-zaga" })).toBe("https://www.scooobi.com/album/b-abc");
+  expect(shareLink(site, { albumId: null, artistId: "", showId: "s1" })).toBe("https://www.scooobi.com/podcasts/s1");
+  expect(shareLink(site, { albumId: null, artistId: "b-zaga" })).toBe("https://www.scooobi.com/artist/b-zaga");
+  expect(shareLink(site, { albumId: null, artistId: "" })).toBe(site);
+});
+
+test("a lyrics card shows four lines from the one being sung", () => {
+  const lines = [0, 2, 4, 6, 8, 10].map((t) => ({ t }));
+  expect(shareLyricLines(lines, 0).map((l) => l.t)).toEqual([0, 2, 4, 6]);
+  expect(shareLyricLines(lines, 5).map((l) => l.t)).toEqual([4, 6, 8, 10]);
+  expect(shareLyricLines(lines, 99).map((l) => l.t)).toEqual([4, 6, 8, 10]);
+  expect(shareLyricLines([{ t: null }, { t: null }], 30).length).toBe(2);
 });

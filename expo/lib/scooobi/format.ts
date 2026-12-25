@@ -142,3 +142,16 @@ export function lyricIndexAt(lines: { t: number | null }[], position: number): n
   }
   return found;
 }
+
+/** The page on the site a shared song or episode opens: its album, its show, or else its artist. */
+export function shareLink(site: string, track: { albumId: string | null; artistId: string; showId?: string }): string {
+  if (track.showId) return `${site}/podcasts/${track.showId}`;
+  if (track.albumId) return `${site}/album/b-${track.albumId}`;
+  return track.artistId ? `${site}/artist/${track.artistId}` : site;
+}
+
+/** The lines a lyrics share card shows: `count` lines starting at the one being sung, or the song's last `count` when fewer remain. */
+export function shareLyricLines<L extends { t: number | null }>(lines: L[], position: number, count = 4): L[] {
+  const start = Math.max(0, Math.min(lyricIndexAt(lines, position), lines.length - count));
+  return lines.slice(start, start + count);
+}
