@@ -13,6 +13,7 @@ import { impact, tick } from "@/lib/haptics";
 import { readable } from "@/lib/layout";
 import { audioAvailable } from "@/lib/scooobi/audio-engine";
 import { findTrack, useCatalog, type Track } from "@/lib/scooobi/catalog";
+import { lyricIndexAt } from "@/lib/scooobi/format";
 import { upNext, usePlayer } from "@/lib/scooobi/player";
 import { useThemeColors } from "@/lib/theme";
 
@@ -29,8 +30,10 @@ export default function PlayerScreen() {
   const liked = track ? player.liked.includes(track.id) : false;
   const art = Math.min(width - 48, 420, height * 0.42);
   const timed = track?.lyrics.some((line) => line.t != null) ?? false;
-  const lyricIndex = track && timed ? track.lyrics.reduce((found, line, i) => (line.t != null && player.position >= line.t ? i : found), 0) : 0;
-  const lines = track ? (timed ? track.lyrics.slice(lyricIndex, lyricIndex + 4) : track.lyrics.slice(0, 8)) : [];
+  const sung = track ? lyricIndexAt(track.lyrics, player.position) : -1;
+  // The preview follows the song: the line being sung leads, with the next few under it.
+  const first = Math.max(0, sung);
+  const lines = track ? track.lyrics.slice(first, first + (timed ? 4 : 6)) : [];
 
   if (!track) {
     return (
@@ -130,24 +133,37 @@ export default function PlayerScreen() {
               ) : undefined}
             </View>
 
-            <View className="mx-inset mt-group rounded-card p-inset" style={{ backgroundColor: track.color }}>
-              <T weight="bold" className="text-[15px]">Lyrics</T>
-              {lines.length ? (
-                lines.map((line, index) => (
-                  <Pressable
-                    key={`${line.t}-${index}`}
-                    disabled={line.t == null}
-                    onPress={() => line.t != null && player.seek(line.t)}
-                    accessibilityRole={line.t == null ? "text" : "button"}
-                    className="min-h-[32px] justify-center active:opacity-60"
+            {lines.length ? (
+              <Pressable
+                onPress={() => router.push("/lyrics")}
+                accessibilityRole="button"
+                accessibilityLabel="Show full lyrics"
+                className="mx-inset mt-group rounded-card p-inset active:opacity-80"
+                style={{ backgroundColor: track.color }}
+              >
+                <View className="flex-row items-center pb-stack">
+                  <T weight="bold" className="flex-1 text-[15px]">Lyrics</T>
+                  <View className="min-h-[32px] flex-row items-center gap-inline rounded-full bg-background/30 px-item">
+                    <T weight="bold" className="text-[13px]">Show lyrics</T>
+                    <Icon name="chevron.right" size={16} />
+                  </View>
+                </View>
+                {lines.map((line, index) => (
+                  <T
+                    key={`${first + index}`}
+                    weight="bold"
+                    className={timed && first + index !== sung ? "pb-stack text-[22px] leading-[28px] text-background/55" : "pb-stack text-[22px] leading-[28px]"}
                   >
-                    <T weight="bold" className={timed && index > 0 ? "text-[19px] leading-[26px] text-foreground/50" : "text-[19px] leading-[26px]"}>{line.l}</T>
-                  </Pressable>
-                ))
-              ) : (
+                    {line.l}
+                  </T>
+                ))}
+              </Pressable>
+            ) : (
+              <View className="mx-inset mt-group rounded-card p-inset" style={{ backgroundColor: track.color }}>
+                <T weight="bold" className="text-[15px]">Lyrics</T>
                 <T className="pt-stack text-foreground/75">Lyrics aren’t available for this release yet.</T>
-              )}
-            </View>
+              </View>
+            )}
             {next.length ? <T weight="bold" className="px-inset pb-stack pt-group text-[17px]">Next up</T> : undefined}
           </View>
         }

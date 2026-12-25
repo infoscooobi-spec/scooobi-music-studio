@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test";
 
-import { canWatchVideos, formatPrice, isPremium, sleepDue, formatTime, isOldEnough, parseBirthDate, pickNext, recommend, songIdOf, trackIdOf } from "./format";
+import { lyricIndexAt, canWatchVideos, formatPrice, isPremium, sleepDue, formatTime, isOldEnough, parseBirthDate, pickNext, recommend, songIdOf, trackIdOf } from "./format";
 
 test("time reads as minutes and padded seconds", () => {
   expect(formatTime(134)).toBe("2:14");
@@ -89,4 +89,18 @@ test("the sleep timer stops the music once its time has come", () => {
   expect(sleepDue(null, 1000)).toBe(false);
   expect(sleepDue(2000, 1000)).toBe(false);
   expect(sleepDue(1000, 1000)).toBe(true);
+});
+
+test("the sung lyric line is the last timed line that has started", () => {
+  const lines = [{ t: 0 }, { t: 1.84 }, { t: null }, { t: 3.42 }];
+  expect(lyricIndexAt(lines, 0)).toBe(0);
+  expect(lyricIndexAt(lines, 2)).toBe(1);
+  expect(lyricIndexAt(lines, 3.42)).toBe(3);
+  expect(lyricIndexAt(lines, 500)).toBe(3);
+});
+
+test("no lyric line is marked before the first one starts or when none is timed", () => {
+  expect(lyricIndexAt([{ t: 5 }, { t: 9 }], 2)).toBe(-1);
+  expect(lyricIndexAt([{ t: null }, { t: null }], 40)).toBe(-1);
+  expect(lyricIndexAt([], 40)).toBe(-1);
 });

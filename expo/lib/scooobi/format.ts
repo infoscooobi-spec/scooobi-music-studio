@@ -132,3 +132,13 @@ export function formatPrice(amount: number, currency: string): string {
 
 /** Whether a sleep timer set for `sleepAt` (ms) should stop the music now. */
 export const sleepDue = (sleepAt: number | null, now = Date.now()) => sleepAt != null && now >= sleepAt;
+
+/** The lyric line being sung at `position` seconds: the last timed line that has started, or -1 before the first one or when no line is timed. */
+export function lyricIndexAt(lines: { t: number | null }[], position: number): number {
+  let found = -1;
+  for (let i = 0; i < lines.length; i++) {
+    const t = lines[i].t;
+    if (t != null && position >= t) found = i;
+  }
+  return found;
+}
