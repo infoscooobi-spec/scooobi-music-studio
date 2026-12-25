@@ -1,0 +1,33 @@
+{
+  "expo": {
+    "name": "Scooobi Music Studio",
+    "slug": "pf123057fd2ff4ea28d3538448c6779cd",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "automatic",
+    "scheme": "pf123057fd2ff4ea28d3538448c6779cd",
+    "platforms": ["ios", "android", "web"],
+    "ios": {
+      "supportsTablet": false,
+      "requireFullScreen": true,
+      "bundleIdentifier": "app.scooobimusicstudio.fqhzw6"
+    },
+    "web": {
+      "bundler": "metro",
+      "output": "single"
+    },
+    "plugins": [
+      "./plugins/lovable-android-min-sdk",
+      "expo-router",
+      "expo-asset",
+      "expo-status-bar",
+      "expo-web-browser",
+      "expo-image",
+      "expo-font"
+    ],
+    "android": {
+      "package": "app.scooobimusicstudio.fqhzw6"
+    }
+  }
+}
