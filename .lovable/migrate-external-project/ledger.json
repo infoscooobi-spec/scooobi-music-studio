@@ -1,0 +1,6 @@
+[
+ {"capability":"code (Expo app under expo/)","source":"github musicscooobi-ui/scooobi-music @21ea04c","outcome":"migrate","status":"verified","next_action":"none"},
+ {"capability":"data, accounts, sign-in","source":"Scooobi's own backend via expo/lib/scooobi/api.ts","outcome":"preserve external provider","status":"preserved","next_action":"none; no database or users to move"},
+ {"capability":"secrets","source":"none in repository","outcome":"none needed","status":"verified","next_action":"none"},
+ {"capability":"git repository","source":"musicscooobi-ui/scooobi-music","outcome":"new repository (owner accepted)","status":"accepted","next_action":"owner connects Git in project settings"}
+]
