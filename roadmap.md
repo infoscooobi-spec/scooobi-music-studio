@@ -6,7 +6,8 @@ Open tasks from the owner's request of 24 Dec (work one at a time):
 - [x] Mini player sits flush on the bottom bar (no gap)
 - [ ] Home: more categories, new card label styles (Spotify / Apple Music inspired, no glossy or blurred labels), video cards at the very bottom
 - [ ] Premium button in the top bar (white logo icon, hidden for premium accounts) and Premium page
-- [ ] Player: credits, about-the-artist card, video preview, professional video/audio switch, queue with sleep timer
+- [x] Player: credits, about-the-artist card, video preview, queue page with shuffle and sleep timer
+- [ ] Player: video/audio switch (comes with the video player)
 - [x] Full lyrics page (share button on it comes with the share sheet)
 - [x] Share sheet with song card, lyrics card and colour choices
 - [ ] Video player
