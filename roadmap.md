@@ -13,5 +13,6 @@ Open tasks from the owner's request of 24 Dec (work one at a time):
 - [ ] Video player
 - [ ] Profile: more actions, several accounts with switching, Creator Studio opens the website
 - [ ] Library: more controls like the website
+- [x] Phone notification centre: Scooobi logo as the notification icon; opening screen stays at least 3 seconds
 - [ ] Phone notification centre: artwork, previous/next controls
 - [ ] Tablet layout for every screen

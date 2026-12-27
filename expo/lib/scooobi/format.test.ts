@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test";
 
-import { mergeCredits, sleepLabel, upcoming, shareLink, shareLyricLines, lyricIndexAt, canWatchVideos, formatPrice, isPremium, sleepDue, formatTime, isOldEnough, parseBirthDate, pickNext, recommend, songIdOf, trackIdOf } from "./format";
+import { splashRemaining, mergeCredits, sleepLabel, upcoming, shareLink, shareLyricLines, lyricIndexAt, canWatchVideos, formatPrice, isPremium, sleepDue, formatTime, isOldEnough, parseBirthDate, pickNext, recommend, songIdOf, trackIdOf } from "./format";
 
 test("time reads as minutes and padded seconds", () => {
   expect(formatTime(134)).toBe("2:14");
@@ -148,4 +148,11 @@ test("after a queued song the list carries on from where it was", () => {
   const first = pickNext({ current: "b", queue: ["x"], sequence: ["a", "b", "c"], sequenceIndex: 1, pool: [], shuffle: false });
   expect(first).toEqual({ id: "x", queue: [], sequenceIndex: 1 });
   expect(pickNext({ current: "x", queue: [], sequence: ["a", "b", "c"], sequenceIndex: first.sequenceIndex, pool: [], shuffle: false }).id).toBe("c");
+});
+
+test("the opening screen stays for at least 3 seconds", () => {
+  expect(splashRemaining(0)).toBe(3000);
+  expect(splashRemaining(1200)).toBe(1800);
+  expect(splashRemaining(3000)).toBe(0);
+  expect(splashRemaining(9000)).toBe(0);
 });

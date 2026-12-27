@@ -22,6 +22,7 @@ import { navigationThemes, useAppColorScheme } from "../lib/theme";
 import { ToastHost } from "../components/ui/Toast";
 import { MiniPlayer } from "../components/scooobi/MiniPlayer";
 import { ShareSheet } from "../components/scooobi/ShareSheet";
+import { Splash } from "../components/scooobi/Splash";
 import { SleepSheet } from "../components/scooobi/SleepSheet";
 import { TrackMenu } from "../components/scooobi/TrackMenu";
 import { AudioEngine } from "../lib/scooobi/audio-engine";
@@ -121,6 +122,7 @@ export default function RootLayout() {
                   <SleepSheet />
                 </ExpandHost>
                 <ToastHost />
+                <Splash />
               </ThemeProvider>
             </LovableSimulatorGuard>
           </LovablePreviewSafeArea>

@@ -188,3 +188,11 @@ export function upcoming(s: { current: string; queue: string[]; sequence: string
   const list = s.shuffle ? s.sequence.filter((id) => id !== s.current) : s.sequenceIndex < 0 ? [] : s.sequence.slice(s.sequenceIndex + 1);
   return { queued: s.queue, rest: list.filter((id) => !s.queue.includes(id)) };
 }
+
+/** The opening screen stays for at least this long after launch. */
+export const SPLASH_MINIMUM_MS = 3000;
+
+/** How much longer the opening screen must stay, given the time since launch. */
+export function splashRemaining(elapsedMs: number, minimumMs = SPLASH_MINIMUM_MS): number {
+  return Math.max(0, minimumMs - Math.max(0, elapsedMs));
+}
